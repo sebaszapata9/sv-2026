@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Para mi piquetuda ❤️</title>
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#220b2a;
+      --card:#111827;
+      --ink:#e5e7eb;
+      --muted:#9ca3af;
+      --accent:#ff4d8d;
+      --accent2:#ffd166;
+      --radius:18px;
+      --shadow: 0 18px 40px rgba(0,0,0,.35);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: radial-gradient(1200px 900px at 20% 10%, rgba(255,77,141,.22), transparent 55%),
+                  radial-gradient(900px 700px at 80% 30%, rgba(255,209,102,.18), transparent 55%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+      color:var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      padding: 28px 16px;
+    }
+
+    .wrap{
+      width:min(980px, 100%);
+    }
+
+    header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:18px;
+    }
+
+    .title{
+      line-height:1.1;
+    }
+    .title h1{
+      margin:0;
+      font-size: clamp(22px, 3.6vw, 38px);
+      letter-spacing:-.02em;
+    }
+    .title p{
+      margin:8px 0 0;
+      color:var(--muted);
+      max-width: 60ch;
+    }
+
+    .now-playing{
+      background: rgba(17,24,39,.65);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      min-width: 240px;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-size: 12px;
+      color: rgba(255,255,255,.85);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,77,141,.12);
+      border: 1px solid rgba(255,77,141,.24);
+      margin-bottom: 10px;
+    }
+    .pulse{
+      width:8px; height:8px; border-radius:50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(255,77,141,.6);
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse{
+      0%{ box-shadow: 0 0 0 0 rgba(255,77,141,.55); }
+      70%{ box-shadow: 0 0 0 10px rgba(255,77,141,0); }
+      100%{ box-shadow: 0 0 0 0 rgba(255,77,141,0); }
+    }
+
+    .np-title{
+      font-size: 13px;
+      color: var(--muted);
+      margin:0;
+    }
+    .np-track{
+      margin:6px 0 0;
+      font-weight:700;
+      font-size: 14px;
+      letter-spacing:.01em;
+    }
+    .np-hint{
+      margin:10px 0 0;
+      font-size: 12px;
+      color: rgba(255,255,255,.65);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 880px){
+      .grid{ grid-template-columns: repeat(2, 1fr); }
+      header{ flex-direction:column; }
+      .now-playing{ width:100%; }
+    }
+
+    .card{
+      perspective: 1200px;
+      position:relative;
+      height: 260px;
+    }
+
+    .card button{
+      all: unset;
+      cursor:pointer;
+      display:block;
+      width:100%;
+      height:100%;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transform-style: preserve-3d;
+      transition: transform .75s cubic-bezier(.2,.8,.2,1);
+      outline: none;
+    }
+
+    .card button:focus-visible{
+      box-shadow: 0 0 0 4px rgba(255,77,141,.35), var(--shadow);
+    }
+
+    .card.is-flipped button{
+      transform: rotateY(180deg);
+    }
+
+    .face{
+      position:absolute;
+      inset:0;
+      border-radius: var(--radius);
+      overflow:hidden;
+      backface-visibility:hidden;
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    .front{
+      background: #0b1224;
+    }
+
+    .front img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+      filter: saturate(1.05) contrast(1.05);
+      transform: scale(1.02);
+    }
+
+    .front .overlay{
+      position:absolute;
+      inset:0;
+      background: linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0) 55%);
+      display:flex;
+      align-items:flex-end;
+      padding: 14px;
+      gap:10px;
+    }
+
+    .tag{
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.18);
+      color: rgba(255,255,255,.92);
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .heart{
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      transform: rotate(45deg);
+      position:relative;
+      border-radius: 2px;
+      box-shadow: 0 0 18px rgba(255,77,141,.35);
+    }
+    .heart:before, .heart:after{
+      content:"";
+      position:absolute;
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+    .heart:before{ left:-5px; top:0; }
+    .heart:after{ left:0; top:-5px; }
+
+    .back{
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, rgba(255,77,141,.16), rgba(17,24,39,.92) 55%),
+                  rgba(17,24,39,.92);
+      padding: 16px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      justify-content:space-between;
+    }
+
+    .msg{
+      font-size: 14px;
+      line-height:1.4;
+      color: rgba(255,255,255,.92);
+      white-space: pre-line;
+    }
+
+    .meta{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-size: 12px;
+      color: rgba(255,255,255,.70);
+      border-top: 1px solid rgba(255,255,255,.12);
+      padding-top: 10px;
+    }
+
+    .btn-mini{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,209,102,.12);
+      border: 1px solid rgba(255,209,102,.25);
+      color: rgba(255,255,255,.9);
+      font-weight: 600;
+      user-select:none;
+    }
+
+    footer{
+      margin-top: 16px;
+      color: rgba(255,255,255,.55);
+      font-size: 12px;
+      text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="title">
+        <h1>Pequeñas cartas para mi piquetuda ❤️</h1>
+        <p>
+          Toca una foto. Se voltea la tarjeta, aparece un mensaje y suena “nuestra” canción para ese recuerdo.
+        </p>
+      </div>
+
+      <aside class="now-playing" aria-live="polite">
+        <div class="pill"><span class="pulse"></span> Reproducción</div>
+        <p class="np-title">Ahora suena:</p>
+        <p class="np-track" id="nowPlaying">Nada (aún 😼)</p>
+        <p class="np-hint">Tip: vuelve a tocar la misma tarjeta para pausar/reanudar.</p>
+      </aside>
+    </header>
+
+    <section class="grid" id="grid">
+        <!-- Tarjeta 1 -->
+      <article class="card" data-audio="audio/audio1.m4a" data-title="Recuerdo 1">
+        <button type="button" aria-label="Abrir carta 1">
+          <div class="face front">
+            <img src="img/img1.jpeg" alt="Foto 1" />
+            <div class="overlay">
+              <span class="tag"><span class="heart"></span> Carta 1</span>
+            </div>
+          </div>
+          <div class="face back">
+            <div class="msg">
+                recuerdo nuestras juntitas para ver pelis pero sobretodo esa salida al bar en donde nos leyeron las cartas, ya te amaba mucho
+
+            </div>
+            <div class="meta">
+              <span>🎵 El Zar - Apasionado</span>
+              <span class="btn-mini">Tocar</span>
+            </div>
+          </div>
+        </button>
+      </article>
+      <!-- Tarjeta 2 -->
+      <article class="card" data-audio="audio/audio2.m4a" data-title="Recuerdo 2">
+        <button type="button" aria-label="Abrir carta 2">
+          <div class="face front">
+            <img src="img/img2.jpeg" alt="Foto 2" />
+            <div class="overlay">
+              <span class="tag"><span class="heart"></span> Carta 2</span>
+            </div>
+          </div>
+          <div class="face back">
+            <div class="msg">
+                y desde que oficializamos me he dedicado de lleno a ti, con virtudes y defectos, pero siempre con el mismo esfuerzo
+
+            </div>
+            <div class="meta">
+              <span>🎵 Fonseca - Hace Tiempo</span>
+              <span class="btn-mini">Tocar</span>
+            </div>
+          </div>
+        </button>
+      </article>
+
+      <!-- Tarjeta 3 -->
+      <article class="card" data-audio="audio/audio3.m4a" data-title="Recuerdo 3">
+        <button type="button" aria-label="Abrir carta 3">
+          <div class="face front">
+            <img src="img/img3.jpeg" alt="Foto 3" />
+            <div class="overlay">
+              <span class="tag"><span class="heart"></span> Carta 3</span>
+            </div>
+          </div>
+          <div class="face back">
+            <div class="msg">
+                uno de los momentos mas emocionantes de mi vida es poder haberte llevado a ver a tu artista favorita, la republicana Taylor Swift
+
+
+            </div>
+            <div class="meta">
+              <span>🎵 Taylor Swift - You Belong With Me</span>
+              <span class="btn-mini">Tocar</span>
+            </div>
+          </div>
+        </button>
+      </article>
+
+      <!-- Tarjeta 4 -->
+      <article class="card" data-audio="audio/audio4.m4a" data-title="Recuerdo 4">
+        <button type="button" aria-label="Abrir carta 4">
+          <div class="face front">
+            <img src="img/img4.jpeg" alt="Foto 4" />
+            <div class="overlay">
+              <span class="tag"><span class="heart"></span> Carta 4</span>
+            </div>
+          </div>
+          <div class="face back">
+            <div class="msg">
+                y los recuerdos mas emocionantes son también los días de playa en verano escuchando salsa
+
+
+            </div>
+            <div class="meta">
+              <span>🎵 El Gran Combo - Te Seguiré</span>
+              <span class="btn-mini">Tocar</span>
+            </div>
+          </div>
+        </button>
+      </article>
+
+      <!-- Tarjeta 5 -->
+      <article class="card" data-audio="audio/audio5.m4a" data-title="Recuerdo 5">
+        <button type="button" aria-label="Abrir carta 5">
+          <div class="face front">
+            <img src="img/img5.jpeg" alt="Foto 5" />
+            <div class="overlay">
+              <span class="tag"><span class="heart"></span> Carta 5</span>
+            </div>
+          </div>
+          <div class="face back">
+            <div class="msg">
+                amo cargarte y hacerte sentir una reina siempre
+            </div>
+            <div class="meta">
+              <span>🎵 Amigos Invisibles - In Luv With U</span>
+              <span class="btn-mini">Tocar</span>
+            </div>
+          </div>
+        </button>
+      </article>
+      <!-- Tarjeta 6 -->
+      <article class="card" data-audio="audio/audio6.m4a" data-title="Recuerdo 6">
+        <button type="button" aria-label="Abrir carta 6">
+          <div class="face front">
+            <img src="img/img6.jpeg" alt="Foto 6" />
+            <div class="overlay">
+              <span class="tag"><span class="heart"></span> Carta 6</span>
+            </div>
+          </div>
+          <div class="face back">
+            <div class="msg">
+              porque cuando estoy contigo me siento siempre en el cielo, entonces porque no rogarte que me permitas que sea eterno
+
+            </div>
+            <div class="meta">
+              <span>🎵 Cocteau Twins - Heaven or Las Vegas</span>
+              <span class="btn-mini">Tocar</span>
+            </div>
+          </div>
+        </button>
+      </article>
+      <!-- Tarjeta 7 -->
+      <article class="card" data-audio="audio/audio7.m4a" data-title="Recuerdo 7">
+        <button type="button" aria-label="Abrir carta 7">
+          <div class="face front">
+            <img src="img/img7.jpeg" alt="Foto 7" />
+            <div class="overlay">
+              <span class="tag"><span class="heart"></span> Carta 7</span>
+            </div>
+          </div>
+          <div class="face back">
+            <div class="msg">
+                ver esa manito con ese rocón me hace el día siempre
+            </div>
+            <div class="meta">
+              <span>🎵 Bandalos Chinos - Revelación II</span>
+              <span class="btn-mini">Tocar</span>
+            </div>
+          </div>
+        </button>
+      </article>
+      <!-- Tarjeta 8 -->
+      <article class="card" data-audio="audio/audio8.m4a" data-title="Recuerdo 8">
+        <button type="button" aria-label="Abrir carta 8">
+          <div class="face front">
+            <img src="img/img8.jpeg" alt="Foto 8" />
+            <div class="overlay">
+              <span class="tag"><span class="heart"></span> Carta 8</span>
+            </div>
+          </div>
+          <div class="face back">
+            <div class="msg">
+              y cumplir mis sueños contigo a mi lado, como ver a mi equipo favorito (y que gracias a Dios ganó ese día) 
+
+            </div>
+            <div class="meta">
+              <span>🎵 Carlos Vives - La Tierra del Olvido</span>
+              <span class="btn-mini">Tocar</span>
+            </div>
+          </div>
+        </button>
+      </article>
+      <!-- Tarjeta 9 -->
+      <article class="card" data-audio="audio/audio9.m4a" data-title="Recuerdo 9">
+        <button type="button" aria-label="Abrir carta 9">
+          <div class="face front">
+            <img src="img/img9.jpeg" alt="Foto 9" />
+            <div class="overlay">
+              <span class="tag"><span class="heart"></span> Carta 9</span>
+            </div>
+          </div>
+          <div class="face back">
+            <div class="msg">
+              así como desarrollar y cumplir sueños juntos, como nuestra mudanza, en la que espero que sigamos construyendo nuestra vida
+
+            </div>
+            <div class="meta">
+              <span>🎵 Bandalos Chinos - Apartamento</span>
+              <span class="btn-mini">Tocar</span>
+            </div>
+          </div>
+        </button>
+      </article>
+      <!-- Tarjeta 10 -->
+      <article class="card" data-audio="audio/audio10.m4a" data-title="Recuerdo 10">
+        <button type="button" aria-label="Abrir carta 10">
+          <div class="face front">
+            <img src="img/img10.jpeg" alt="Foto 10" />
+            <div class="overlay">
+              <span class="tag"><span class="heart"></span> Carta 10</span>
+            </div>
+          </div>
+          <div class="face back">
+            <div class="msg">
+              porque lo mas rico es apretarte y saber que vamos a estar juntos para siempre, te amo mi vida, mi bibi, mi piquetuda, mi culona, mi reina, mi mujer, mi todo
+
+            </div>
+            <div class="meta">
+              <span>🎵 Amigos Invisibles - Que Rico</span>
+              <span class="btn-mini">Tocar</span>
+            </div>
+          </div>
+        </button>
+      </article>
+      
+    </section>
+
+    <footer>
+      Hecho con amor, HTML/CSS/JS y un poquito de magia. ❤️
+    </footer>
+  </main>
+
+  <script>
+    // Un solo reproductor para todo (más simple y evita audios superpuestos)
+    const player = new Audio();
+    player.preload = "auto";
+
+    const nowPlaying = document.getElementById("nowPlaying");
+    const cards = Array.from(document.querySelectorAll(".card"));
+
+    let currentCard = null; // referencia a la tarjeta activa
+
+    function setNowPlaying(text){
+      nowPlaying.textContent = text;
+    }
+
+    function flipOnly(cardToKeep){
+      cards.forEach(c => {
+        if (c !== cardToKeep) c.classList.remove("is-flipped");
+      });
+    }
+
+    function stopAudio(){
+      player.pause();
+      player.currentTime = 0;
+    }
+
+    cards.forEach(card => {
+      const btn = card.querySelector("button");
+
+      btn.addEventListener("click", async () => {
+        const src = card.dataset.audio;
+        const title = card.dataset.title || "Una canción";
+
+        // Visual: voltear esta y des-voltear las demás
+        const willFlip = !card.classList.contains("is-flipped");
+        card.classList.toggle("is-flipped");
+        flipOnly(card);
+
+        // Si click en la misma tarjeta y es el mismo audio: toggle play/pause
+        const sameTrack = (player.src && player.src.includes(src));
+        if (sameTrack) {
+          if (player.paused) {
+            try { await player.play(); } catch(e){}
+            setNowPlaying(title + " (▶️)");
+          } else {
+            player.pause();
+            setNowPlaying(title + " (⏸️)");
+          }
+          return;
+        }
+
+        // Si es otra tarjeta: cambiar canción
+        stopAudio();
+        player.src = src;
+
+        // Reproducir solo si está volteada (bonito: el “reveal” activa la canción)
+        if (willFlip) {
+          try {
+            await player.play();
+            currentCard = card;
+            setNowPlaying(title + " (▶️)");
+          } catch (e) {
+            // Si el browser bloquea por alguna razón, igual dejamos la UI lista
+            setNowPlaying(title + " (toca otra vez para iniciar)");
+          }
+        } else {
+          setNowPlaying("Nada (aún 😼)");
+        }
+      });
+    });
+
+    player.addEventListener("ended", () => {
+      setNowPlaying("Terminó 🥺 (elige otra carta)");
+      if (currentCard) currentCard.classList.remove("is-flipped");
+      currentCard = null;
+    });
+  </script>
+</body>
+</html>
